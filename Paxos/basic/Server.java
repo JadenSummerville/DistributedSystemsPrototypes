@@ -4,8 +4,8 @@ import java.util.Random;
 
 public class Server {
     protected final int ID;
-    private static int numOfServers = 0;
-    private static java.util.Map<Integer, Server> registry = new java.util.HashMap<>();
+    protected static int numOfServers = 0;
+    protected static java.util.Map<Integer, Server> registry = new java.util.HashMap<>();
     private java.util.List<Message> inbox = new java.util.ArrayList<>();
 
     private static double crashRate;
@@ -43,6 +43,10 @@ public class Server {
 }
     public void tick() {
         if (!alive) return;
+        if (random.nextDouble() < crashRate) {
+            alive = false;
+            return;
+        }
 
         java.util.List<Message> delivered = new java.util.ArrayList<>();
 
@@ -61,6 +65,10 @@ public class Server {
         }
     }
     public void receive(Message msg) {
+        if (!alive) return;
+        execute(msg);
+    }
+    protected void execute(Message msg) {
         System.err.println("Message read: " + msg.toString() + " on server " + this.ID);
     }
     public int getId() {
